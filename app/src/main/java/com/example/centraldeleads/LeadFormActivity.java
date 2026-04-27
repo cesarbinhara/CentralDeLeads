@@ -77,15 +77,20 @@ public class LeadFormActivity extends AppCompatActivity {
     }
 
     private void salvarLead() {
-        // Pega os textos, se for nulo vira string vazia para evitar quebra
         String nome = editNome.getText() != null ? editNome.getText().toString() : "";
         String telefone = editTelefone.getText() != null ? editTelefone.getText().toString() : "";
         String email = editEmail.getText() != null ? editEmail.getText().toString() : "";
         String status = spinnerStatus.getSelectedItem().toString();
 
-        // 1. Validando Telefone (Obrigatório)
-        if (telefone.trim().isEmpty()) {
-            Toast.makeText(this, "O campo Telefone é obrigatório!", Toast.LENGTH_SHORT).show();
+        // 1. Validação Avançada de Telefone
+        String telefoneApenasNumeros = telefone.replaceAll("[^0-9]", "");
+
+        if (telefone.contains("-") && telefone.indexOf("-") == 0) {
+            Toast.makeText(this, "Telefone não pode ser um valor negativo!", Toast.LENGTH_SHORT).show();
+            editTelefone.requestFocus();
+            return;
+        } else if (telefoneApenasNumeros.length() < 8 || telefoneApenasNumeros.length() > 11) {
+            Toast.makeText(this, "O telefone deve ter entre 8 e 11 números!", Toast.LENGTH_SHORT).show();
             editTelefone.requestFocus();
             return;
         }
@@ -97,9 +102,13 @@ public class LeadFormActivity extends AppCompatActivity {
             return;
         }
 
-        // 3. Tratando o Nome vazio (Para o Funil)
+        // 3. Validação Avançada de Nome
         if (nome.trim().isEmpty()) {
             nome = "Lead sem nome";
+        } else if (!nome.matches("^[a-zA-ZÀ-ÿ\\s]+$")) {
+            Toast.makeText(this, "O nome não pode conter números ou símbolos especiais!", Toast.LENGTH_SHORT).show();
+            editNome.requestFocus();
+            return;
         }
 
         LeadDAO dao = new LeadDAO(this);
@@ -119,4 +128,5 @@ public class LeadFormActivity extends AppCompatActivity {
 
         finish();
     }
-}
+
+    }
